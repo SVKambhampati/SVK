@@ -142,9 +142,6 @@ html.booting .stage, html.booting .site-header { visibility: hidden; animation: 
 .panel .copy { display: flex; flex-direction: column; gap: 16px; }
 figure.viz { position: relative; height: clamp(180px, 32vh, 340px); }
 figure.viz canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* A real screenshot, framed like a window, for projects with a live product. */
-figure.shot { position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: clamp(200px, 42vh, 420px); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--paper-2); }
-figure.shot img { object-fit: cover; object-position: top left; }
 /* More work: five cards, the last one wide. */
 .panel.more { display: flex; flex-direction: column; align-items: stretch; gap: clamp(18px, 3vh, 28px); }
 .panel.more h3 { font-size: clamp(32px, 3.6vw, 52px); }

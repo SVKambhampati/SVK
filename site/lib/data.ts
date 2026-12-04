@@ -130,8 +130,6 @@ export interface FeaturedProject {
   text: string;
   result: string;
   viz: VizKind;
-  /** A screenshot of the real product, shown instead of the drawing when there is one. */
-  shot?: { src: string; alt: string };
   link: { label: string; href: string };
 }
 
@@ -158,7 +156,6 @@ export const featured: FeaturedProject[] = [
     text: "Scores sentiment on 100+ stocks from 50+ financial sources, including Reuters, Bloomberg and WSJ.",
     result: "Redis caching cut response times from 300ms to under 5ms.",
     viz: "tape",
-    shot: { src: "/images/projects/sentimentsignal.jpg", alt: "SentimentSignal's home page: \"Read the Market\" beside a live stream of bullish and bearish signals per ticker" },
     link: { label: "Live site ↗", href: "https://sentimentsignal.vercel.app" },
   },
 ];

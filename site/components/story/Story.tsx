@@ -193,9 +193,7 @@ export function Story() {
                 <article className="panel" key={p.name}>
                   <div className="lead-col">
                     <h3 data-reveal>{p.name}</h3>
-                    {p.shot
-                      ? <figure className="shot" data-reveal><Image src={p.shot.src} alt={p.shot.alt} fill sizes="(max-width: 759px) 100vw, 55vw" /></figure>
-                      : <figure className="viz" data-viz={p.viz} data-reveal />}
+                    <figure className="viz" data-viz={p.viz} data-reveal />
                   </div>
                   <div className="copy" data-reveal>
                     <p className="eyebrow">0{i + 1} · {p.context}</p>

@@ -87,12 +87,12 @@ html.booting .stage, html.booting .site-header { visibility: hidden; animation: 
 .about-copy { display: flex; flex-direction: column; gap: 18px; max-width: 620px; padding-top: 4px; }
 /* Lately: On repeat, Playing, Up next. */
 .lately { display: flex; flex-direction: column; margin-top: 6px; font-size: 14.5px; line-height: 1.4; }
-.lately > div { display: grid; grid-template-columns: 88px 1fr; gap: 16px; align-items: center; min-height: 48px; padding: 8px 0; border-top: 1px solid var(--line); }
-.lately dt { font-size: 12.5px; color: var(--muted); letter-spacing: .02em; }
+.lately > div { display: grid; grid-template-columns: 6em 1fr; gap: 16px; align-items: center; min-height: 48px; padding: 8px 0; border-top: 1px solid var(--line); }
+.lately dt { font-size: .86em; color: var(--muted); letter-spacing: .02em; }
 .lately dd { display: flex; align-items: baseline; gap: 16px; min-width: 0; }
 .lately dd > span:not(.song-art) { flex: 1; min-width: 0; }
 .lately dd.song { align-items: center; gap: 12px; }
-.song-art { position: relative; flex: none; width: 32px; height: 32px; border-radius: 5px; overflow: hidden; background: var(--paper-2); }
+.song-art { position: relative; flex: none; width: 2.2em; height: 2.2em; border-radius: 5px; overflow: hidden; background: var(--paper-2); }
 .song-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 .song-art img.was { opacity: 1; z-index: 1; }
 .song-art img.on { opacity: 1; z-index: 2; transition: opacity var(--about-in) var(--about-ease); }
@@ -102,8 +102,8 @@ html.booting .stage, html.booting .site-header { visibility: hidden; animation: 
 .cycle > span { grid-area: 1 / 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateY(.45em); filter: blur(3px); }
 .cycle > span.was { transform: translateY(-.45em); transition: opacity .6s ease-in, transform .6s ease-in, filter .6s ease-in; }
 .cycle > span.on { opacity: 1; transform: none; filter: none; transition: opacity var(--about-in) var(--about-ease) .25s, transform var(--about-in) var(--about-ease) .25s, filter var(--about-in) var(--about-ease) .25s; }
-.cycle small { margin-left: 8px; font-size: 12.5px; color: var(--muted); }
-.listen { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 0 0 3px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; transition: border-color .25s; }
+.cycle small { margin-left: 8px; font-size: .86em; color: var(--muted); }
+.listen { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 0 0 3px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: .9em; cursor: pointer; transition: border-color .25s; }
 .listen:hover { border-color: var(--ink); }
 .listen svg { width: 13px; height: 13px; }
 /* The Listen with Shreyas dock: Spotify's own player, pinned bottom right. */
@@ -242,24 +242,29 @@ html.staged .hero-foot { position: absolute; left: var(--gutter); right: var(--g
    screens don't leave the bottom half empty. */
 html.staged .about { height: 100%; align-content: center; grid-template-columns: auto 1fr; }
 html.staged .portrait { width: auto; max-width: none; height: min(54vh, calc(100vh - 360px)); }
-html.staged .about-copy { max-width: 660px; align-self: end; }
-html.staged .about-copy .body { font-size: clamp(16px, 1.9vh, 18px); }
+/* Wide screens: the text column and its type grow with the window, so the right side doesn't
+   sit empty, while lines stay a comfortable reading length. */
+html.staged .about-copy { max-width: clamp(660px, 50vw, 880px); align-self: end; }
+html.staged .about-copy .lead { font-size: clamp(19px, min(2.1vw, 3.3vh), 34px); }
+html.staged .about-copy .body { font-size: clamp(15px, min(1.15vw, 1.9vh), 20px); }
+html.staged .lately { font-size: clamp(14.5px, 1vw, 17px); }
 /* Smaller staged screens: tighter About so the text and Lately row still fit. */
 @media (max-width: 1099px), (max-height: 819px) {
   html.staged .intro { padding-top: 88px; padding-bottom: 32px; }
   html.staged .portrait { height: min(54vh, calc(100vh - 300px), 40vw); }
   html.staged .about-copy { gap: 14px; }
   html.staged .about-copy > .eyebrow { display: none; }
-  html.staged .about-copy .lead { font-size: 19px; }
-  html.staged .about-copy .body { font-size: 15px; line-height: 1.55; }
+  html.staged .about-copy .body { line-height: 1.55; }
 }
 html.staged .deck { height: 100vh; padding: 112px var(--gutter) 48px; justify-content: center; }
 html.staged .deck-index { gap: clamp(18px, 3.2vh, 30px); }
-html.staged .deck-index li { font-size: clamp(15px, 1.8vh, 17px); }
-html.staged .deck-index li small { font-size: clamp(12px, 1.4vh, 13px); }
-html.staged .deck-card h3 { font-size: clamp(30px, min(3.6vw, 6vh), 60px); }
-html.staged .deck-card .role { font-size: clamp(16px, 1.9vh, 18px); }
-html.staged .deck-card li { font-size: clamp(15px, 1.85vh, 17px); padding: clamp(14px, 2.2vh, 20px) 0; }
+html.staged .deck-index li { font-size: clamp(15px, max(1.8vh, 1.05vw), 19px); }
+html.staged .deck-index li small { font-size: clamp(12px, max(1.4vh, .8vw), 14px); }
+html.staged .deck-card { max-width: clamp(720px, 56vw, 1000px); }
+html.staged .deck-card h3 { font-size: clamp(30px, min(4.2vw, 6.5vh), 76px); }
+html.staged .deck-card .role { font-size: clamp(16px, max(1.9vh, 1.15vw), 20px); }
+html.staged .deck-card .eyebrow { font-size: clamp(13px, .85vw, 15px); }
+html.staged .deck-card li { font-size: clamp(15px, max(1.85vh, 1.12vw), 20px); padding: clamp(14px, 2.2vh, 22px) 0; }
 html.staged .deck-stage { gap: 0; }
 html.staged .deck-card { grid-area: 1 / 1; }
 html.staged .projects-head { position: absolute; top: 112px; left: var(--gutter); right: var(--gutter); z-index: 2; }

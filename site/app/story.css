@@ -240,11 +240,11 @@ html.staged .name { position: absolute; left: var(--gutter); top: calc(50% - 1.1
 html.staged .hero-foot { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 40px; }
 /* About and Experience sit centred and grow with the screen height, so tall
    screens don't leave the bottom half empty. */
-html.staged .about { height: 100%; align-content: center; grid-template-columns: auto 1fr; }
+html.staged .about { height: 100%; align-content: center; grid-template-columns: auto minmax(0, 740px); justify-content: center; }
 html.staged .portrait { width: auto; max-width: none; height: min(54vh, calc(100vh - 360px)); }
-/* Wide screens: the text column and its type grow with the window, so the right side doesn't
-   sit empty, while lines stay a comfortable reading length. */
-html.staged .about-copy { max-width: clamp(660px, 50vw, 880px); align-self: end; }
+/* Wide screens: the photo and text sit together in the middle with balanced space either side,
+   the type grows a little, and lines stay a comfortable reading length. */
+html.staged .about-copy { max-width: none; align-self: end; }
 html.staged .about-copy .lead { font-size: clamp(19px, min(2.1vw, 3.3vh), 34px); }
 html.staged .about-copy .body { font-size: clamp(15px, min(1.15vw, 1.9vh), 20px); }
 html.staged .lately { font-size: clamp(14.5px, 1vw, 17px); }
@@ -256,11 +256,11 @@ html.staged .lately { font-size: clamp(14.5px, 1vw, 17px); }
   html.staged .about-copy > .eyebrow { display: none; }
   html.staged .about-copy .body { line-height: 1.55; }
 }
-html.staged .deck { height: 100vh; padding: 112px var(--gutter) 48px; justify-content: center; }
+html.staged .deck { height: 100vh; padding: 112px var(--gutter) 48px; justify-content: center; width: min(100%, 1440px); margin-inline: auto; }
 html.staged .deck-index { gap: clamp(18px, 3.2vh, 30px); }
 html.staged .deck-index li { font-size: clamp(15px, max(1.8vh, 1.05vw), 19px); }
 html.staged .deck-index li small { font-size: clamp(12px, max(1.4vh, .8vw), 14px); }
-html.staged .deck-card { max-width: clamp(720px, 56vw, 1000px); }
+html.staged .deck-card { max-width: clamp(720px, 56vw, 920px); }
 html.staged .deck-card h3 { font-size: clamp(30px, min(4.2vw, 6.5vh), 76px); }
 html.staged .deck-card .role { font-size: clamp(16px, max(1.9vh, 1.15vw), 20px); }
 html.staged .deck-card .eyebrow { font-size: clamp(13px, .85vw, 15px); }

@@ -8,7 +8,6 @@ import { ThemePicker } from "@/components/ThemePicker";
 import { Button } from "@/components/base/buttons/button";
 import { about, certifications, contact, experience, featured, moreWork, resumeHref, skillGroups } from "@/lib/data";
 import { mountViz } from "./viz";
-import { mountHolo } from "./holo";
 import { Lately } from "./Lately";
 import { useAboutTick } from "./aboutClock";
 import { STAGE_QUERY, buildStage } from "./stage";
@@ -45,7 +44,6 @@ export function Story() {
     if (!el) return;
     let stop: (() => void) | undefined;
     let unmountViz: (() => void) | undefined;
-    let unmountHolo: (() => void) | undefined;
     let cancelled = false;
     const stageMedia = matchMedia(STAGE_QUERY);
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -74,7 +72,6 @@ export function Story() {
       if (cancelled) return;
       start();
       unmountViz = mountViz(el);
-      unmountHolo = mountHolo(el);
     });
     stageMedia.addEventListener("change", start);
     return () => {
@@ -82,7 +79,6 @@ export function Story() {
       stageMedia.removeEventListener("change", start);
       stop?.();
       unmountViz?.();
-      unmountHolo?.();
     };
   }, []);
 
@@ -129,7 +125,7 @@ export function Story() {
               <div className="hero-foot">
                 <p>Computer Science &amp; AI student at Northeastern University.</p>
                 <div>
-                  <a className="link" href="#about">Meet Shreyas →</a>
+                  <a className="link" href="#about">About me →</a>
                   <a className="link" href={resumeHref} {...external}>View résumé ↗</a>
                 </div>
               </div>
@@ -197,7 +193,9 @@ export function Story() {
                 <article className="panel" key={p.name}>
                   <div className="lead-col">
                     <h3 data-reveal>{p.name}</h3>
-                    <figure className="viz" data-viz={p.viz} data-reveal />
+                    {p.shot
+                      ? <figure className="shot" data-reveal><Image src={p.shot.src} alt={p.shot.alt} fill sizes="(max-width: 759px) 100vw, 55vw" /></figure>
+                      : <figure className="viz" data-viz={p.viz} data-reveal />}
                   </div>
                   <div className="copy" data-reveal>
                     <p className="eyebrow">0{i + 1} · {p.context}</p>

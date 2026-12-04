@@ -232,6 +232,22 @@ export function buildStage(root: HTMLElement): () => void {
     };
     root.addEventListener("click", jump);
     cleanups.push(() => root.removeEventListener("click", jump));
+    // Keyboard: tabbing onto a link in a scene that isn't showing scrolls the story to it,
+    // so focus never sits on something invisible.
+    const panels = $$(".work .panel");
+    const reveal = (e: FocusEvent) => {
+      const el = e.target as HTMLElement;
+      if (!el.matches(":focus-visible") || !el.closest(".stage")) return;
+      const panel = el.closest<HTMLElement>(".panel");
+      const at = panel ? [7.6 + D, 8.8 + D, 10.1 + D, 11.4 + D][panels.indexOf(panel)]
+        : el.closest(".hero") ? 0 : el.closest(".about") ? sceneAt[0] : el.closest(".exp") ? sceneAt[1]
+        : el.closest(".skills") ? sceneAt[3] : el.closest(".finale") ? sceneAt[4] : undefined;
+      if (at === undefined || Math.abs(toScroll(at) - scrollY) < 3) return;
+      settling = true;
+      lenis.scrollTo(toScroll(at), { duration: 0.9, onComplete: () => { settling = false; } });
+    };
+    root.addEventListener("focusin", reveal);
+    cleanups.push(() => root.removeEventListener("focusin", reveal));
     // Development only: lets a moment of the story be inspected directly.
     if (process.env.NODE_ENV !== "production") Object.assign(window, { __story: { tl, st, lenis, rests } });
   }, root);

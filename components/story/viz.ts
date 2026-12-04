@@ -94,7 +94,8 @@ function deploy(ctx: Ctx, w: number, h: number, t: number, c: Colors) {
 // SentimentSignal · Tape: a ticker tape scrolls across the middle. Below it, chatter
 // ($cashtags) drifts up into the tape; when a post reaches its symbol, the symbol flashes
 // in the accent colour and its mood (+ or -) updates.
-const TICKERS = ["NVDA", "AAPL", "TSLA", "AMD", "MSFT", "META", "AMZN", "PLTR", "GOOGL", "NFLX", "COIN", "SOFI"];
+// The tickers SentimentSignal's live feed shows.
+const TICKERS = ["NVDA", "TSLA", "AAPL", "META", "AMZN", "MSFT", "JPM", "XOM", "GOOGL", "BRK-B"];
 function tape(ctx: Ctx, w: number, h: number, t: number, c: Colors) {
   const n = TICKERS.length, ew = w / 4.2, speed = w * 0.04, ty = h * 0.34;
   const size = Math.max(13, Math.round(h / 15)), small = Math.max(10, Math.round(size * 0.7));

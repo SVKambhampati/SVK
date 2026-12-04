@@ -8,15 +8,13 @@
   --veil: #000000b3;
   --about-in: 1.4s; /* how long About's photo, song, game and film take to change */
   --about-ease: cubic-bezier(.22, .61, .36, 1);
-  /* More work hover sheen: pearl hues and how strongly they show (holo.ts). */
-  --pearl-1: #e9b8d4; --pearl-2: #b6e3d6; --pearl-3: #c7c3f2; --sheen-o: .14;
   --gutter: clamp(20px, 4vw, 56px);
   --sans: var(--font-portfolio-sans), "DM Sans", sans-serif;
   --serif: var(--font-geist-serif-regular), "Geist Serif", serif;
   color-scheme: dark;
 }
-:root[data-theme="light"] { color-scheme: light; --paper: #f4f3ef; --paper-2: #ebe9e4; --ink: #242321; --muted: #62605b; --line: #d4d1cb; --accent: #6b6862; --veil: #f4f3efd9; --sheen-o: .22; }
-:root[data-theme="sapphire"] { --paper: #141311; --paper-2: #1b1a18; --ink: #ecedf2; --muted: #b9bac2; --line: #3b3a38; --accent: #7299ed; --pearl-1: #9fb9f2; --pearl-2: #b7e1ee; --pearl-3: #c9bdf3; }
+:root[data-theme="light"] { color-scheme: light; --paper: #f4f3ef; --paper-2: #ebe9e4; --ink: #242321; --muted: #62605b; --line: #d4d1cb; --accent: #6b6862; --veil: #f4f3efd9; }
+:root[data-theme="sapphire"] { --paper: #141311; --paper-2: #1b1a18; --ink: #ecedf2; --muted: #b9bac2; --line: #3b3a38; --accent: #7299ed; }
 
 /* ── Base ─────────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
@@ -144,6 +142,9 @@ html.booting .stage, html.booting .site-header { visibility: hidden; animation: 
 .panel .copy { display: flex; flex-direction: column; gap: 16px; }
 figure.viz { position: relative; height: clamp(180px, 32vh, 340px); }
 figure.viz canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* A real screenshot, framed like a window, for projects with a live product. */
+figure.shot { position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: clamp(200px, 42vh, 420px); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--paper-2); }
+figure.shot img { object-fit: cover; object-position: top left; }
 /* More work: five cards, the last one wide. */
 .panel.more { display: flex; flex-direction: column; align-items: stretch; gap: clamp(18px, 3vh, 28px); }
 .panel.more h3 { font-size: clamp(32px, 3.6vw, 52px); }
@@ -158,25 +159,6 @@ figure.viz canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .more-list figure.viz { flex: 1; height: auto; min-height: 72px; margin: 2px -6px; }
 .more-list b { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.5vw, 40px); line-height: 1; letter-spacing: -.02em; }
 .more-list p { font-size: 14.5px; line-height: 1.5; color: var(--muted); max-width: 46ch; }
-/* Hover sheen (mouse only, driven by holo.ts): a faint pearl wash under the
-   content and a brighter stretch of border, both following the pointer. */
-.more-list li { position: relative; isolation: isolate; }
-.more-list li::before, .more-list li::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s; }
-.more-list li::before {
-  z-index: -1;
-  background: linear-gradient(115deg, var(--pearl-1), var(--pearl-2), var(--pearl-3), var(--pearl-1)) calc(50% + var(--hx, 0) * -80%) 50% / 240% 100%;
-  -webkit-mask: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), #000, transparent 70%);
-  mask: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), #000, transparent 70%);
-}
-.more-list li::after {
-  padding: 1px;
-  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--ink) 55%, transparent), transparent 70%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-.more-list li.holo-on::before { opacity: var(--sheen-o); }
-.more-list li.holo-on::after { opacity: 1; }
 
 /* ── Skills: a spec sheet ─────────────────────────────────────────────── */
 .skills-body { display: flex; flex-direction: column; gap: clamp(24px, 4vh, 44px); }

@@ -1,0 +1,270 @@
+/* The portfolio's final composition. Existing component behavior stays intact. */
+:root {
+  --portfolio-width: 1440px;
+  --portfolio-gutter: clamp(24px, 6vw, 96px);
+  --portfolio-section-space: clamp(36px, 4vw, 64px);
+}
+html { scroll-padding-top: 96px; scrollbar-color: var(--line) var(--paper); scrollbar-width: thin; }
+input, textarea { caret-color: var(--accent); }
+a { text-underline-offset: 5px; }
+.section-shell {
+  max-width: var(--portfolio-width);
+  padding-inline: var(--portfolio-gutter);
+}
+main > section:not(.hero)::after { display: none; }
+:root[data-theme] .site-header { padding-inline: var(--portfolio-gutter); height: 72px; }
+.header-note { text-transform: none; letter-spacing: 0; font-size: 12px; }
+.desktop-nav { gap: 28px; }
+.desktop-nav a { font-size: 13px; color: var(--muted); }
+.desktop-nav a:hover { color: var(--ink); }
+.hero {
+  min-height: min(660px, calc(85svh - 72px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 72px;
+  padding-bottom: 24px;
+}
+.hero-composition { min-height: 0; padding: 0; margin-block: 0; width: 100%; display: block; }
+.hero-identity { max-width: 100%; }
+.hero-title { font-size: clamp(56px, 7.6vw, 96px); letter-spacing: -0.04em; line-height: 1.04; }
+.hero-title .hero-line:first-child { font-size: 1em; letter-spacing: -0.025em; padding-bottom: 8px; }
+.hero-title .hero-line:last-child { font-size: 0.88em; letter-spacing: -0.04em; }
+.hero-description { margin-top: 32px; max-width: 47ch; font-size: 17px; line-height: 1.65; }
+.hero-bottom { width: 100%; margin-top: 32px; padding-top: 0; display: flex; justify-content: flex-start; gap: 32px; border-top: 0; }
+.hero-bottom .text-link { font-size: 13px; gap: 12px; }
+.hero-bottom .text-link:first-child .arrow { transform: rotate(90deg); }
+.about, .experience, .work, .skills, .contact { padding-block: var(--portfolio-section-space); }
+.about-heading, .section-heading, .contact-heading { display: block; margin-bottom: 40px; }
+.about-heading h2, .section-heading h2, .experience-intro h2, .contact-heading h2 {
+  font-family: var(--font-body), sans-serif;
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  font-weight: 400;
+  margin: 0;
+}
+.about-grid { display: grid; align-items: start; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(40px, 8vw, 112px); }
+.portrait { position: static; inset: auto; margin: 0; width: 100%; max-width: 360px; align-self: start; }
+.about-copy { min-width: 0; max-width: 60ch; }
+.about-copy > .about-lead { font-size: clamp(22px, 2.2vw, 30px); line-height: 1.4; max-width: 33ch; }
+.about-copy > p { font-size: 15px; line-height: 1.8; }
+.about-copy .personal-notes { border-bottom: 0; padding-bottom: 0; margin-bottom: 24px; }
+.personal-notes .eyebrow { font-size: 12px; letter-spacing: 0; }
+.about-copy .personal-notes > p:nth-child(2) { font-family: var(--font-body), sans-serif; font-size: 17px; }
+.about-copy > .text-link { display: inline-flex; margin-right: 24px; font-size: 13px; }
+.experience-layout { grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); gap: 8%; }
+.experience-intro > p:last-child { margin-top: 24px; line-height: 1.7; max-width: 28ch; }
+.experience-list { padding-inline-start: 0; }
+.experience-list::before, .experience-list::after { display: none; }
+.job summary { padding-block: 28px; }
+.job h3 { font-size: clamp(20px, 2vw, 28px); letter-spacing: -0.035em; }
+.job-period { font-size: 11px; letter-spacing: 0; text-transform: none; }
+.current-mark { text-transform: none; font-size: 10px; letter-spacing: 0; }
+.project-scene > .section-heading { margin-bottom: 32px; }
+.featured-carousel { padding-bottom: 64px; margin-bottom: 0; }
+.featured-carousel .carousel-nav { right: 0; bottom: 0; }
+.carousel-track .field-study { border-radius: 16px; padding: 32px; flex-basis: clamp(320px, 48%, 540px); }
+.project-card-meta .showcase-top { font: 12px/1.5 var(--font-body), sans-serif; letter-spacing: 0; }
+.carousel-track .showcase-body { padding-top: 28px; }
+.carousel-track .showcase-body h3 { font-size: 30px; letter-spacing: -0.035em; }
+.carousel-track .study-description { line-height: 1.7; }
+.more-work { margin-top: 48px; }
+.more-work > .eyebrow { font-size: 15px; letter-spacing: 0; margin-bottom: 16px; }
+.more-work .project-row h3 { font-size: 18px; }
+.skills-list { max-width: 100%; }
+.skill-row { grid-template-columns: 240px 1fr; padding-block: 24px; gap: 24px; }
+.skill-row h3 { font-size: 15px; }
+.skill-row p span { font-size: 14px; }
+.contact-grid { margin-top: 0; gap: 8%; }
+.contact-copy > p { max-width: 35ch; font-size: 16px; line-height: 1.75; }
+.email-link { overflow-wrap: anywhere; font-size: clamp(14px, 1.5vw, 20px); }
+@media (max-width: 1000px) {
+  .hero { min-height: 520px; }
+  .about-grid { display: grid; align-items: start; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 40px; }
+  .experience-layout { grid-template-columns: 1fr; gap: 40px; }
+  .experience-intro { position: static; }
+  .experience-intro > p:last-child { max-width: 45ch; }
+}
+@media (max-width: 760px) {
+  :root[data-theme] .site-header { height: 64px; }
+  .hero { min-height: 0; padding-top: 64px; padding-bottom: 32px; }
+  .hero-title { font-size: clamp(40px, 11vw, 72px); }
+  .hero-description { font-size: 15px; margin-top: 24px; }
+  .hero-bottom { margin-top: 28px; flex-wrap: wrap; gap: 24px; }
+  .about-grid { display: grid; align-items: start; grid-template-columns: 1fr; gap: 32px; }
+  .portrait { width: 100%; max-width: 280px; }
+  .portrait figcaption { font-size: 11px; }
+  .about-heading, .section-heading, .contact-heading { margin-bottom: 32px; }
+  .about-copy > p { font-size: 15px; }
+  .about-copy > .about-lead { font-size: 24px; }
+  .carousel-track .field-study { flex-basis: 90%; padding: 24px; }
+  .carousel-track .showcase-body h3 { font-size: 27px; }
+  .carousel-track .study-actions { gap: 16px; flex-wrap: wrap; }
+  .skill-row { grid-template-columns: 1fr; gap: 16px; }
+  .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+  .email-link { font-size: 14px; gap: 8px; }
+  .job summary { padding-block: 24px; }
+}
+
+/* Links stay in flow; portrait and caption reserve their full natural height. */
+.about-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 28px; margin-top: 24px; }
+.about-actions .text-link { margin: 0; gap: 8px; font-size: 13px; }
+.text-link .arrow { width: 16px; height: 16px; }
+.hero-bottom .text-link { gap: 8px; }
+.portrait figcaption { display: flex; flex-wrap: wrap; gap: 4px 16px; line-height: 1.5; }
+.about-copy .personal-notes { margin-block: 24px 0; padding-block: 20px 0; }
+.personal-facts { margin-top: 16px; grid-template-columns: 1fr; }
+.about-copy .personal-notes > p:nth-child(2) { margin-top: 8px; }
+@media (max-width: 760px) {
+  .portrait { position: static; inset: auto; }
+  .about-grid { row-gap: 32px; }
+  .portrait figcaption { flex-direction: column; }
+  .experience-layout { gap: 24px; }
+}
+
+/* About and Experience share one measured section boundary. */
+.about { padding-bottom: 24px; }
+.experience { padding-top: 24px; }
+.about-actions { margin-top: 12px; }
+.experience-intro h2 { margin: 0; }
+@media (max-width: 1000px) {
+  .experience-layout { gap: 24px; }
+}
+
+/* One shared column line for every two-column section (About, Experience, Contact). */
+:root {
+  --split-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  --split-gap: clamp(40px, 8vw, 112px);
+}
+.about-grid, .experience-layout, .contact-grid {
+  grid-template-columns: var(--split-columns);
+  column-gap: var(--split-gap);
+}
+@media (max-width: 1000px) {
+  :root { --split-gap: 40px; }
+  .experience-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .about-grid, .contact-grid { grid-template-columns: 1fr; }
+}
+
+/* Debug pass: stable edges and grouping. */
+html { scroll-padding-top: 72px; }
+@media (max-width: 760px) { html { scroll-padding-top: 64px; } }
+/* Hero content reads as one group; links sit with the introduction. */
+.hero-composition { flex: 0 0 auto; }
+/* Rows and job details share the section's left edge. */
+.more-work .project-row summary { padding-inline: 0; }
+.job-body ul { padding-inline-start: 0; }
+.job-body li { padding-inline-start: 0; }
+.job-body .eyebrow { letter-spacing: 0; text-transform: none; font-size: 12px; }
+/* Skills follow the same column line as About, Experience, and Contact. */
+.skill-row { grid-template-columns: var(--split-columns); column-gap: var(--split-gap); }
+@media (max-width: 760px) {
+  .skill-row { grid-template-columns: 1fr; }
+}
+
+/* Project cards: one concrete outcome under the description. */
+.carousel-track .study-result {
+  margin: 16px 0 0;
+  max-width: 44ch;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.carousel-track .study-description { min-height: 0; }
+/* Contact fields stack on phones instead of squeezing side by side. */
+@media (max-width: 560px) {
+  .form-pair { grid-template-columns: 1fr; gap: 28px; }
+}
+/* Card actions share one baseline across slides. */
+.carousel-track .showcase-body > div { flex: 1; align-self: stretch; }
+.carousel-track .study-result { margin-bottom: 24px; }
+.carousel-track .study-actions { margin-top: auto; }
+
+/* The hero owns the whole first screen; About starts below the fold. */
+.hero { min-height: 100svh; padding-top: 72px; padding-bottom: 72px; }
+@media (max-width: 1000px) { .hero { min-height: 100svh; } }
+@media (max-width: 760px) { .hero { min-height: 100svh; padding-top: 64px; padding-bottom: 64px; } }
+.hero + .about { padding-top: clamp(96px, 10vw, 144px); }
+
+/* Header: wordmark alone on the start edge, nav grouped with the theme switch. */
+.desktop-nav { margin-inline-start: auto; }
+
+/* Held scenes are reparented into a pin spacer, so "main > #id" stops matching;
+   keep every section see-through to the ASCII field wherever it lives. */
+:root[data-theme] :is(#home, #about, #experience, #projects, #skills, #contact) { background: transparent; }
+
+/* ── Staged layouts (mouse-driven screens ≥761px; class set by the scroll choreography) ── */
+
+/* Hero: the name hugs its own width so the fly-through grows from its true centre. */
+.hero-title { width: fit-content; }
+
+/* Projects: cards run edge to edge, so they slide off the screen instead of being cut at the margin. */
+.featured-carousel .carousel-track {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+  scroll-padding-inline: calc(50vw - 50%);
+  scroll-snap-type: x mandatory;
+}
+.featured-carousel .carousel-track > * { scroll-snap-align: start; }
+.featured-carousel .carousel-track.is-scrubbed { overflow-x: hidden; scroll-snap-type: none; }
+
+/* Experience: a role deck replaces the accordion on staged screens. */
+.role-index, .role-stage { display: none; }
+.has-stage .experience-list { display: none; }
+.has-stage .experience-layout { grid-template-columns: var(--split-columns); align-items: start; }
+.has-stage .experience-intro { position: static; }
+.has-stage .role-index {
+  position: relative;
+  display: grid;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+  border-inline-start: 1px solid var(--line);
+}
+.has-stage .role-index::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -1px;
+  top: 0;
+  width: 1px;
+  height: calc(var(--role-progress, 0) * 100%);
+  background: var(--ink);
+}
+.role-index button {
+  appearance: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 12px 0 12px 20px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  text-align: start;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+.role-index button span { font-size: 12px; white-space: nowrap; }
+.role-index button:hover, .role-index button.is-active { color: var(--ink); }
+.role-index button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.has-stage .role-stage { display: grid; padding-top: 8px; }
+.role-card { grid-area: 1 / 1; min-width: 0; }
+.role-card .role-period { margin: 0; font-size: 12px; color: var(--muted); }
+.role-card h3 {
+  margin: 14px 0 8px;
+  font-size: clamp(30px, 3.4vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.role-card .role-title { margin: 0; font-size: 15px; color: var(--muted); }
+.role-card ul { display: grid; gap: 14px; max-width: 56ch; margin: 32px 0 0; padding: 0; list-style: none; }
+.role-card li { padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.7; }
+
+/* Staged: About sits closer to the hero, so it rises while the name is still flying away. */
+.has-stage .hero + .about { padding-top: 40px; }

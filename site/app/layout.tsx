@@ -10,7 +10,7 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Shreyas Kambhampati — CS · AI · Cloud · XR",
+  title: "Shreyas Kambhampati",
   description:
     "Computer Science & AI student at Northeastern University. Building systems in ML, cloud infrastructure, and XR.",
   metadataBase: new URL("https://shreyasvk.com"),

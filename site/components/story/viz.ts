@@ -91,51 +91,60 @@ function deploy(ctx: Ctx, w: number, h: number, t: number, c: Colors) {
   }
 }
 
-// SentimentSignal · Tape: a ticker tape scrolls across the middle. Below it, chatter
-// ($cashtags) drifts up into the tape; when a post reaches its symbol, the symbol flashes
-// in the accent colour and its mood (+ or -) updates.
+// SentimentSignal · Tape: a ticker tape scrolls across the middle, each symbol followed by its
+// sentiment score, spaced by real text width so nothing collides. Now and then a post ($cashtag)
+// drifts up into the tape; when it reaches its symbol, the symbol lights in the accent colour.
 // The tickers SentimentSignal's live feed shows.
 const TICKERS = ["NVDA", "TSLA", "AAPL", "META", "AMZN", "MSFT", "JPM", "XOM", "GOOGL", "BRK-B"];
 function tape(ctx: Ctx, w: number, h: number, t: number, c: Colors) {
-  const n = TICKERS.length, ew = w / 4.2, speed = w * 0.04, ty = h * 0.34;
-  const size = Math.max(13, Math.round(h / 15)), small = Math.max(10, Math.round(size * 0.7));
-  const mono = (px: number) => `${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-  const tapeX = (i: number, tt: number) => i * ew - ((tt * speed) % (n * ew));
-  const moodOf = (idx: number, tt: number) => Math.sin(tt * 0.45 + idx * 1.7);
-  // Posts: one every 0.45s; each picks a symbol on screen and rises to meet it.
-  const every = 0.45, life = 2.2, lit: Record<number, number> = {};
+  const n = TICKERS.length, ty = h * 0.4;
+  const size = Math.max(14, Math.min(22, Math.round(h / 13))), small = Math.max(11, Math.round(size * 0.62));
+  const sans = `500 ${size}px "DM Sans", sans-serif`, mono = (px: number) => `${px}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+  const score = (idx: number, tt: number) => Math.sin(tt * 0.35 + idx * 1.7) * 0.9;
+  const fmt = (v: number) => (v >= 0 ? "+" : "\u2212") + Math.abs(v).toFixed(2);
+  // Lay the entries out by measured width: symbol, a small gap, score, then a wide gap.
+  ctx.font = sans; const symW = TICKERS.map((s) => ctx.measureText(s).width);
+  ctx.font = mono(small); const scoreW = ctx.measureText("+0.00").width;
+  const gapIn = size * 0.45, gapOut = size * 1.6;
+  const off: number[] = []; let len = 0;
+  for (let i = 0; i < n; i++) { off.push(len); len += symW[i] + gapIn + scoreW + gapOut; }
+  const speed = size * 2.2;
+  const xOf = (i: number, tt: number) => off[i % n] + Math.floor(i / n) * len - ((tt * speed) % len);
+  // Posts: one every 1.1s. Each picks a symbol that will be mid-screen when it arrives.
+  const every = 1.1, life = 2.6, lit: Record<number, number> = {};
   const posts: { k: number; age: number; i: number }[] = [];
-  for (let k = Math.floor(t / every); k > Math.floor((t - life - 0.8) / every); k--) {
+  for (let k = Math.floor(t / every); k > Math.floor((t - life - 1) / every); k--) {
     const born = k * every, age = t - born; if (age < 0) continue;
-    const slot = 1 + Math.floor(hash(k * 5 + 2) * 4), arrive = born + life;
-    // The symbol that will be at this slot's position when the post arrives.
-    let idx = 0, best = 1e9; for (let i = 0; i < n * 2; i++) { const d = Math.abs(tapeX(i, arrive) - slot * ew * 0.95 + ew * 0.5); if (d < best) { best = d; idx = i; } }
-    if (age >= life) { const since = age - life; if (since < 0.8) lit[idx % n] = Math.max(lit[idx % n] || 0, 1 - since / 0.8); continue; }
+    const want = w * (0.2 + 0.6 * hash(k * 5 + 2)), arrive = born + life;
+    let idx = 0, best = 1e9;
+    for (let i = 0; i < n * 3; i++) { const d = Math.abs(xOf(i, arrive) + symW[i % n] / 2 - want); if (d < best) { best = d; idx = i; } }
+    if (age >= life) { const since = age - life; if (since < 1) lit[idx % n] = Math.max(lit[idx % n] || 0, 1 - since); continue; }
     posts.push({ k, age, i: idx });
   }
-  ctx.globalAlpha = 0.4; ctx.strokeStyle = c.muted; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(0, ty + size * 0.95); ctx.lineTo(w, ty + size * 0.95); ctx.stroke();
+  // The rail under the tape.
+  ctx.globalAlpha = 0.35; ctx.strokeStyle = c.muted; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, ty + size * 0.9); ctx.lineTo(w, ty + size * 0.9); ctx.stroke();
   ctx.textBaseline = "middle"; ctx.textAlign = "left";
-  for (let i = 0; i < n * 2; i++) {
-    const x = tapeX(i, t); if (x < -ew || x > w) continue;
-    const idx = i % n, m = moodOf(idx, t), L = lit[idx] || 0;
-    const fade = smooth(-ew * 0.6, ew * 0.2, x) * (1 - smooth(w - ew * 0.6, w, x));
-    ctx.globalAlpha = fade * (0.75 + 0.25 * L); ctx.fillStyle = L > 0.05 ? c.accent : c.ink;
-    ctx.font = `500 ${size}px "DM Sans", sans-serif`; ctx.fillText(TICKERS[idx], x, ty);
-    const tw = ctx.measureText(TICKERS[idx]).width;
-    ctx.font = mono(Math.round(size * 0.85)); ctx.globalAlpha = fade * 0.85;
-    ctx.fillStyle = L > 0.05 ? c.accent : m >= 0 ? c.ink : c.muted;
-    ctx.fillText((m >= 0 ? "+" : "-").repeat(1 + Math.round(Math.abs(m) * 3)), x + tw + size * 0.4, ty);
+  const edge = Math.min(80, w * 0.12);
+  for (let i = 0; i < n * 3; i++) {
+    const x = xOf(i, t), idx = i % n, end = x + symW[idx] + gapIn + scoreW;
+    if (end < 0 || x > w) continue;
+    const fade = smooth(0, edge, x) * (1 - smooth(w - edge, w, end)), L = lit[idx] || 0, v = score(idx, t);
+    ctx.globalAlpha = fade * (0.8 + 0.2 * L); ctx.fillStyle = L > 0.05 ? c.accent : c.ink;
+    ctx.font = sans; ctx.fillText(TICKERS[idx], x, ty);
+    ctx.globalAlpha = fade * (L > 0.05 ? 1 : 0.7); ctx.fillStyle = L > 0.05 ? c.accent : v >= 0 ? c.ink : c.muted;
+    ctx.font = mono(small); ctx.fillText(fmt(v), x + symW[idx] + gapIn, ty + size * 0.06);
   }
-  // The chatter, rising from the bottom toward the symbol it mentions.
-  ctx.font = mono(small);
+  // The chatter: a few posts rising from below toward the symbol they mention.
+  ctx.font = mono(small); ctx.textAlign = "center";
   posts.forEach((p) => {
-    const q = p.age / life, tx = tapeX(p.i, t) + ew * 0.2;
-    const x0 = tx + (hash(p.k * 7) - 0.5) * ew * 0.6, x = x0 + (tx - x0) * smooth(0.4, 1, q);
-    const y = h * 0.95 - (h * 0.95 - (ty + size * 1.2)) * smooth(0, 1, q);
-    ctx.globalAlpha = smooth(0, 0.15, q) * (1 - smooth(0.85, 1, q)) * 0.7; ctx.fillStyle = c.muted;
-    ctx.fillText("$" + TICKERS[p.i % n], x, y);
+    const q = p.age / life, idx = p.i % n, tx = xOf(p.i, t) + symW[idx] / 2;
+    const x0 = tx + (hash(p.k * 7) - 0.5) * size * 4, x = x0 + (tx - x0) * smooth(0.3, 1, q);
+    const y = h * 0.92 - (h * 0.92 - (ty + size * 1.5)) * smooth(0, 1, q);
+    ctx.globalAlpha = smooth(0, 0.2, q) * (1 - smooth(0.75, 1, q)) * 0.55 * smooth(0, edge, x) * (1 - smooth(w - edge, w, x));
+    ctx.fillStyle = c.muted; ctx.fillText("$" + TICKERS[idx], x, y);
   });
+  ctx.textAlign = "left";
 }
 
 // ── More work: small, quiet card animations ───────────────────────────────

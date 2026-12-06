@@ -47,10 +47,15 @@ h2.chapter { font-family: var(--serif); font-weight: 400; font-size: clamp(44px,
 /* ── Header ───────────────────────────────────────────────────────────── */
 .site-header { position: fixed; inset: 0 0 auto; height: 72px; display: flex; align-items: center; justify-content: space-between; padding-inline: var(--gutter); z-index: 80; font-size: 14px; }
 .site-header .logo { font-weight: 500; font-size: 17px; }
-.site-header nav { display: flex; align-items: center; gap: 28px; color: var(--muted); }
-.site-header nav a { transition: color .3s; }
-.site-header nav a.on, .site-header nav a:hover { color: var(--ink); }
-.palette-picker { display: flex; gap: 2px; border: 1px solid var(--line); border-radius: 999px; padding: 2px; margin-left: 8px; }
+.site-header nav { display: flex; align-items: center; gap: 12px; color: var(--muted); }
+/* Section links sit in one quiet pill; a highlight slides to whichever section is showing. */
+.nav-links { position: relative; display: flex; align-items: center; padding: 2px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--paper) 70%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.nav-links a { position: relative; z-index: 1; padding: 5px 13px; border-radius: 999px; line-height: 16px; transition: color .3s; outline: none; }
+.nav-links a:hover, .nav-links a.on { color: var(--ink); }
+.nav-links a:focus-visible { box-shadow: 0 0 0 2px var(--ink); }
+.nav-pill { position: absolute; top: 2px; bottom: 2px; left: 0; width: var(--w, 0); transform: translateX(var(--x, 0)); border-radius: 999px; background: color-mix(in srgb, var(--ink) 11%, var(--paper)); opacity: 0; transition: transform .5s cubic-bezier(.65, 0, .35, 1), width .5s cubic-bezier(.65, 0, .35, 1), opacity .3s; pointer-events: none; }
+.nav-links.has-on .nav-pill { opacity: 1; }
+.palette-picker { display: flex; gap: 2px; border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
 .palette-picker button { position: relative; width: 26px; height: 26px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
 /* Comfortable touch target without a bigger glyph. */
 .palette-picker button::after { content: ""; position: absolute; inset: -6px -2px; }
@@ -209,7 +214,7 @@ html.flow-motion [data-reveal] { opacity: 0; transform: translateY(24px); transi
 html.flow-motion [data-reveal].in { opacity: 1; transform: none; }
 
 @media (max-width: 759px) {
-  .site-header nav a { display: none; }
+  .site-header .nav-links { display: none; }
   .site-header { background: linear-gradient(var(--paper) 40%, transparent); }
   .about, .deck-grid, .panel, .skill-grid, .contact-grid { grid-template-columns: 1fr; }
   .portrait { max-width: 260px; }

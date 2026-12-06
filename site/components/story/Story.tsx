@@ -106,7 +106,10 @@ export function Story() {
       <header className="site-header">
         <a className="logo" href="#top" aria-label="Back to top">svk.</a>
         <nav aria-label="Sections">
-          {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
+          <div className="nav-links">
+            <span className="nav-pill" aria-hidden="true" />
+            {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
+          </div>
           <ThemePicker />
         </nav>
       </header>

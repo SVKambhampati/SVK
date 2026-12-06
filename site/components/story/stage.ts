@@ -208,6 +208,16 @@ export function buildStage(root: HTMLElement): () => void {
     // ── Indicators and nav
     const pcount = $(".pcount"), dots = $$(".dots i"), links = $$<HTMLAnchorElement>(".site-header nav a");
     const sceneAt = [2.0, 4.25, 7.6 + D, 13.2 + D, tl.duration()];
+    // The highlight behind the current section's link slides between links.
+    const navEl = $(".site-header .nav-links");
+    let shown = -2;
+    const place = () => {
+      const l = links[shown];
+      navEl.classList.toggle("has-on", !!l);
+      if (l) { navEl.style.setProperty("--x", l.offsetLeft + "px"); navEl.style.setProperty("--w", l.offsetWidth + "px"); }
+    };
+    addEventListener("resize", place);
+    cleanups.push(() => { removeEventListener("resize", place); navEl.classList.remove("has-on"); });
     tl.eventCallback("onUpdate", () => {
       const t = tl.time();
       const active = Math.max(0, Math.min(cards.length - 1, Math.floor(t - roleBase - 0.3)));
@@ -217,7 +227,7 @@ export function buildStage(root: HTMLElement): () => void {
       pcount.textContent = "0" + Math.min(3, p + 1) + " / 03";
       dots.forEach((d, i) => d.classList.toggle("on", i === p));
       const s = t < 0.6 ? -1 : t < 3.0 ? 0 : t < 6.8 + D ? 1 : t < 12.0 + D ? 2 : t < 14.4 + D ? 3 : 4;
-      links.forEach((l, i) => l.classList.toggle("on", i === s));
+      if (s !== shown) { shown = s; links.forEach((l, i) => { l.classList.toggle("on", i === s); if (i === s) l.setAttribute("aria-current", "true"); else l.removeAttribute("aria-current"); }); place(); }
     });
     marks[0]?.classList.add("on");
     // Section links (header nav, hero, back to top) jump to their scene's resting point.
@@ -227,9 +237,34 @@ export function buildStage(root: HTMLElement): () => void {
       const at = { "#top": 0, "#about": sceneAt[0], "#experience": sceneAt[1], "#projects": sceneAt[2], "#skills": sceneAt[3], "#contact": sceneAt[4] }[a.getAttribute("href")!];
       if (at === undefined) return;
       e.preventDefault();
-      settling = true;
-      lenis.scrollTo(toScroll(at), { duration: 1.6, onComplete: () => { settling = false; } });
+      go(at);
     };
+    // A neighbouring scene glides over. Anything further would fast-forward through every
+    // scene in between, so instead the stage dips out, the story cuts to the target, and it
+    // fades back in there.
+    const fade = [stageEl, ".ascii-background"];
+    let cut: gsap.core.Timeline | undefined;
+    const go = (at: number) => {
+      const now = tl.time();
+      if (Math.abs(at - now) < 0.05 || cut?.isActive()) return;
+      settling = true;
+      clearTimeout(settleTimer);
+      if (Math.abs(at - now) <= 2.4) {
+        lenis.scrollTo(toScroll(at), { duration: 1.2, easing: (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2), onComplete: () => { settling = false; } });
+        return;
+      }
+      const dir = at > now ? 1 : -1;
+      cut = gsap.timeline({ onComplete: () => { settling = false; } })
+        .to(fade, { autoAlpha: 0, y: -14 * dir, duration: 0.32, ease: "power2.in" })
+        .add(() => {
+          lenis.scrollTo(toScroll(at), { immediate: true, force: true });
+          ScrollTrigger.update();
+          st.getTween()?.progress(1);
+          tl.time(at);
+        })
+        .fromTo(fade, { y: 18 * dir }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out", clearProps: "transform" });
+    };
+    cleanups.push(() => { cut?.kill(); gsap.set(fade, { clearProps: "all" }); });
     root.addEventListener("click", jump);
     cleanups.push(() => root.removeEventListener("click", jump));
     // Keyboard: tabbing onto a link in a scene that isn't showing scrolls the story to it,
@@ -243,8 +278,7 @@ export function buildStage(root: HTMLElement): () => void {
         : el.closest(".hero") ? 0 : el.closest(".about") ? sceneAt[0] : el.closest(".exp") ? sceneAt[1]
         : el.closest(".skills") ? sceneAt[3] : el.closest(".finale") ? sceneAt[4] : undefined;
       if (at === undefined || Math.abs(toScroll(at) - scrollY) < 3) return;
-      settling = true;
-      lenis.scrollTo(toScroll(at), { duration: 0.9, onComplete: () => { settling = false; } });
+      go(at);
     };
     root.addEventListener("focusin", reveal);
     cleanups.push(() => root.removeEventListener("focusin", reveal));

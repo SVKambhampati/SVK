@@ -44,7 +44,7 @@ export default function RootLayout({
       <body>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('svk-theme');document.documentElement.dataset.theme=t==='light'||t==='dark'||t==='sapphire'?t:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.classList.toggle('dark',document.documentElement.dataset.theme!=='light')}catch(e){}try{var r=document.documentElement;if(matchMedia('(min-width: 760px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)').matches){r.classList.add('staged');if(sessionStorage.getItem('svk-intro-seen')!=='1')r.classList.add('booting')}}catch(e){}})()`,
+            __html: `(function(){try{var t=localStorage.getItem('svk-theme');document.documentElement.dataset.theme=t==='light'||t==='dark'||t==='sapphire'?t:(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.classList.toggle('dark',document.documentElement.dataset.theme!=='light')}catch(e){}try{var r=document.documentElement;if(matchMedia('(min-width: 760px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)').matches){r.classList.add('staged');var h=location.hash;if(/^#(about|experience|projects|skills|contact)$/.test(h)){window.__svkDeep=h;history.replaceState(history.state,'',location.pathname+location.search)}else if(sessionStorage.getItem('svk-intro-seen')!=='1')r.classList.add('booting')}}catch(e){}})()`,
           }}
         />
         <DirectionProvider locale="en-US">{children}</DirectionProvider>

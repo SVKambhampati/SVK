@@ -11,6 +11,7 @@ import { mountViz } from "./viz";
 import { Lately } from "./Lately";
 import { useAboutTick } from "./aboutClock";
 import { STAGE_QUERY, buildStage } from "./stage";
+import { SECTIONS, navTracker } from "./nav";
 
 const NAV = [
   { label: "About", href: "#about" },
@@ -38,6 +39,19 @@ export function Story() {
   // The portrait changes on About's shared clock, together with the Lately rows.
   const photo = useAboutTick() % about.photos.length;
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [menu, setMenu] = useState(false);
+
+  // The phone menu closes on Escape, and gives focus back to its button.
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMenu(false);
+      root.current?.querySelector<HTMLButtonElement>(".menu-toggle")?.focus();
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [menu]);
 
   useEffect(() => {
     const el = root.current;
@@ -57,7 +71,28 @@ export function Story() {
         if (e.isIntersecting) { e.target.classList.add("in"); io?.unobserve(e.target); }
       }), { rootMargin: "0px 0px -10% 0px" });
       el.querySelectorAll("[data-reveal]").forEach((n) => io?.observe(n));
-      return () => { io?.disconnect(); document.documentElement.classList.remove("flow-motion"); };
+      // The current section is the last one whose top has passed 40% of the screen.
+      const nav = navTracker(el);
+      const targets = SECTIONS.map((h) => el.querySelector<HTMLElement>(h));
+      let frame = 0;
+      const track = () => {
+        frame = 0;
+        const line = innerHeight * 0.4;
+        let i = -1;
+        targets.forEach((t, k) => { if (t && t.getBoundingClientRect().top <= line) i = k; });
+        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = targets.length - 1;
+        nav.set(i);
+      };
+      const onScroll = () => { frame ||= requestAnimationFrame(track); };
+      addEventListener("scroll", onScroll, { passive: true });
+      track();
+      return () => {
+        io?.disconnect();
+        cancelAnimationFrame(frame);
+        removeEventListener("scroll", onScroll);
+        nav.destroy();
+        document.documentElement.classList.remove("flow-motion");
+      };
     };
 
     const start = () => {
@@ -111,7 +146,14 @@ export function Story() {
             {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
           </div>
           <ThemePicker />
+          <button type="button" className="menu-toggle" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu((m) => !m)}>
+            {menu ? "Close" : "Menu"}
+          </button>
         </nav>
+        {/* Phones: the section links open from a menu under the header. */}
+        <div id="menu" className="menu-sheet" data-open={menu || undefined} inert={!menu} onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setMenu(false); }}>
+          {NAV.map((n) => <a key={n.href} href={n.href} className="serif">{n.label}</a>)}
+        </div>
       </header>
       <div className="boot" aria-hidden="true"><b>svk.</b><i /></div>
 
@@ -213,7 +255,7 @@ export function Story() {
                     <li key={m.name} className={m.wide ? "wide" : undefined} data-reveal>
                       <div className="mw-top">
                         <span>0{i + 4} · {m.kind}</span>
-                        {m.href && <a className="link" href={m.href} {...external} aria-label={`Open ${m.name}`}>Open ↗</a>}
+                        {m.href && <a className="link" href={m.href} {...external} aria-label={`${m.name} on ${m.href.includes("github.com") ? "GitHub" : "the web"}`}>{m.href.includes("github.com") ? "GitHub" : "Open"} ↗</a>}
                       </div>
                       <figure className="viz" data-viz={m.viz} />
                       <b>{m.name}</b>

@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { asciiScene } from "@/components/AsciiBackground";
+import { SECTIONS, navTracker } from "./nav";
 
 /** Screens that get the staged story. Everything else gets the flowing layout. */
 export const STAGE_QUERY = "(min-width: 760px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)";
@@ -31,6 +32,14 @@ export function buildStage(root: HTMLElement): () => void {
     // thin and a weight wave fills it out left to right, then "Shreyas" rises in.
     let seen = false;
     try { seen = sessionStorage.getItem(INTRO_KEY) === "1"; } catch {}
+    // A link straight to a section (shreyasvk.com/#projects) skips the intro and opens there.
+    // The head script takes the hash out of the address first (see layout.tsx), so the browser's
+    // own jump to the #fragment can't fight the story; the story puts it back once it's there.
+    const w = window as Window & { __svkDeep?: string };
+    const deepHash = w.__svkDeep ?? location.hash;
+    w.__svkDeep = undefined;
+    const deep = (SECTIONS as readonly string[]).includes(deepHash);
+    if (deep) seen = true;
     const nameChars = $$(".name .ch");
     const serif = nameChars.filter((c) => c.closest(".serif")), sans = nameChars.filter((c) => !c.closest(".serif"));
     const boot = $(".boot"), mark = $(".boot b"), logo = $(".site-header .logo");
@@ -206,18 +215,11 @@ export function buildStage(root: HTMLElement): () => void {
     cleanups.push(() => clearTimeout(settleTimer));
 
     // ── Indicators and nav
-    const pcount = $(".pcount"), dots = $$(".dots i"), links = $$<HTMLAnchorElement>(".site-header nav a");
+    const pcount = $(".pcount"), dots = $$(".dots i");
     const sceneAt = [2.0, 4.25, 7.6 + D, 13.2 + D, tl.duration()];
-    // The highlight behind the current section's link slides between links.
-    const navEl = $(".site-header .nav-links");
-    let shown = -2;
-    const place = () => {
-      const l = links[shown];
-      navEl.classList.toggle("has-on", !!l);
-      if (l) { navEl.style.setProperty("--x", l.offsetLeft + "px"); navEl.style.setProperty("--w", l.offsetWidth + "px"); }
-    };
-    addEventListener("resize", place);
-    cleanups.push(() => { removeEventListener("resize", place); navEl.classList.remove("has-on"); });
+    const atOf = (hash: string) => (hash === "#top" ? 0 : sceneAt[(SECTIONS as readonly string[]).indexOf(hash)]);
+    const nav = navTracker(root);
+    cleanups.push(nav.destroy);
     tl.eventCallback("onUpdate", () => {
       const t = tl.time();
       const active = Math.max(0, Math.min(cards.length - 1, Math.floor(t - roleBase - 0.3)));
@@ -227,14 +229,14 @@ export function buildStage(root: HTMLElement): () => void {
       pcount.textContent = "0" + Math.min(3, p + 1) + " / 03";
       dots.forEach((d, i) => d.classList.toggle("on", i === p));
       const s = t < 0.6 ? -1 : t < 3.0 ? 0 : t < 6.8 + D ? 1 : t < 12.0 + D ? 2 : t < 14.4 + D ? 3 : 4;
-      if (s !== shown) { shown = s; links.forEach((l, i) => { l.classList.toggle("on", i === s); if (i === s) l.setAttribute("aria-current", "true"); else l.removeAttribute("aria-current"); }); place(); }
+      nav.set(s);
     });
     marks[0]?.classList.add("on");
     // Section links (header nav, hero, back to top) jump to their scene's resting point.
     const jump = (e: MouseEvent) => {
       const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
       if (!a) return;
-      const at = { "#top": 0, "#about": sceneAt[0], "#experience": sceneAt[1], "#projects": sceneAt[2], "#skills": sceneAt[3], "#contact": sceneAt[4] }[a.getAttribute("href")!];
+      const at = atOf(a.getAttribute("href")!);
       if (at === undefined) return;
       e.preventDefault();
       go(at);
@@ -244,26 +246,56 @@ export function buildStage(root: HTMLElement): () => void {
     // fades back in there.
     const fade = [stageEl, ".ascii-background"];
     let cut: gsap.core.Timeline | undefined;
+    let aim: number | undefined; // where a glide in progress is heading
+    /** Put the story at `at` at once, with no scrub catching up through the scenes between. */
+    const cutTo = (at: number) => {
+      lenis.resize(); // Lenis clamps to the scroll height it last measured, which may be stale
+      lenis.scrollTo(toScroll(at), { immediate: true, force: true });
+      ScrollTrigger.update();
+      st.getTween()?.progress(1);
+      tl.time(at);
+    };
     const go = (at: number) => {
-      const now = tl.time();
+      const now = aim ?? tl.time();
       if (Math.abs(at - now) < 0.05 || cut?.isActive()) return;
       settling = true;
       clearTimeout(settleTimer);
       if (Math.abs(at - now) <= 2.4) {
-        lenis.scrollTo(toScroll(at), { duration: 1.2, easing: (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2), onComplete: () => { settling = false; } });
+        aim = at;
+        lenis.scrollTo(toScroll(at), { duration: 1.1, easing: (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2), onComplete: () => { settling = false; aim = undefined; } });
         return;
       }
       const dir = at > now ? 1 : -1;
+      aim = undefined;
       cut = gsap.timeline({ onComplete: () => { settling = false; } })
         .to(fade, { autoAlpha: 0, y: -14 * dir, duration: 0.32, ease: "power2.in" })
-        .add(() => {
-          lenis.scrollTo(toScroll(at), { immediate: true, force: true });
-          ScrollTrigger.update();
-          st.getTween()?.progress(1);
-          tl.time(at);
-        })
+        .add(() => cutTo(at))
         .fromTo(fade, { y: 18 * dir }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out", clearProps: "transform" });
     };
+    // ScrollTrigger only measures itself once the page has loaded, so measure now for the cut.
+    if (deep) { history.scrollRestoration = "manual"; st.refresh(); cutTo(atOf(deepHash)); }
+    // Someone edits the hash by hand, or follows an in-page link from elsewhere.
+    const onHash = () => { const at = atOf(location.hash || "#top"); if (at !== undefined) go(at); };
+    addEventListener("hashchange", onHash);
+    cleanups.push(() => removeEventListener("hashchange", onHash));
+
+    // Keyboard: arrows, Page Up/Down, Space and J/K step one moment of the story at a time
+    // (native key scrolling would nudge a few pixels and then snap back); Home/End go to the ends.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement;
+      if (t.closest?.("input, textarea, select, button, [contenteditable], [role=slider], iframe, .listen-dock")) return;
+      const fwd = ["ArrowDown", "PageDown", "j", "J"].includes(e.key) || (e.key === " " && !e.shiftKey);
+      const back = ["ArrowUp", "PageUp", "k", "K"].includes(e.key) || (e.key === " " && e.shiftKey);
+      if (!fwd && !back && e.key !== "Home" && e.key !== "End") return;
+      e.preventDefault();
+      const from = aim ?? tl.time();
+      const at = e.key === "Home" ? 0 : e.key === "End" ? tl.duration()
+        : fwd ? rests.find((r) => r > from + 0.05) : rests.findLast((r) => r < from - 0.05);
+      if (at !== undefined) go(at);
+    };
+    addEventListener("keydown", onKey);
+    cleanups.push(() => removeEventListener("keydown", onKey));
     cleanups.push(() => { cut?.kill(); gsap.set(fade, { clearProps: "all" }); });
     root.addEventListener("click", jump);
     cleanups.push(() => root.removeEventListener("click", jump));

@@ -502,6 +502,15 @@
   <!-- Back to top button -->
   <button class="back-to-top" type="button" aria-label="Back to top">↑</button>
 
+  <!-- Side rail — fixed section progress indicator -->
+  <nav id="side-rail" aria-label="Section progress">
+    <a class="rail-dot" data-section="about"      href="#about"      aria-label="About"></a>
+    <a class="rail-dot" data-section="experience"  href="#experience" aria-label="Experience"></a>
+    <a class="rail-dot" data-section="projects"    href="#projects"   aria-label="Projects"></a>
+    <a class="rail-dot" data-section="skills"      href="#skills"     aria-label="Skills"></a>
+    <a class="rail-dot" data-section="contact"     href="#contact"    aria-label="Contact"></a>
+  </nav>
+
   <!-- ============================================================
        SCRIPTS
        (dot-grid animation, overlay removal, fade-in, tilt, accordion, toggle)
@@ -593,26 +602,43 @@
     });
 
     /******************************************************************
-     * 0c) Section Atmosphere — shifts orb colors per active section
+     * 0c) Section Atmosphere — shifts orb colors, side-rail, aurora per section
      ******************************************************************/
     document.addEventListener('DOMContentLoaded', () => {
-      const orbA = document.getElementById('atm-a');
-      const orbB = document.getElementById('atm-b');
+      const orbA   = document.getElementById('atm-a');
+      const orbB   = document.getElementById('atm-b');
+      const rail   = document.getElementById('side-rail');
+      const dots   = rail ? rail.querySelectorAll('.rail-dot') : [];
       if (!orbA || !orbB) return;
 
       const palette = {
-        hero:       { a: '#1e4fc8', b: '#0ea5e9' },
-        about:      { a: '#1e40af', b: '#6366f1' },
-        experience: { a: '#065f46', b: '#0284c7' },
-        projects:   { a: '#5b21b6', b: '#1d4ed8' },
-        skills:     { a: '#92400e', b: '#b45309' },
-        contact:    { a: '#0e7490', b: '#4f46e5' },
+        hero:       { a: '#1e4fc8', b: '#0ea5e9', rail: '#3b82f6' },
+        about:      { a: '#1e40af', b: '#6366f1', rail: '#6366f1' },
+        experience: { a: '#065f46', b: '#0284c7', rail: '#0ea5e9' },
+        projects:   { a: '#5b21b6', b: '#1d4ed8', rail: '#8b5cf6' },
+        skills:     { a: '#92400e', b: '#b45309', rail: '#f59e0b' },
+        contact:    { a: '#0e7490', b: '#4f46e5', rail: '#22d3ee' },
       };
 
       function setAtm(id) {
         const c = palette[id] || palette.hero;
         orbA.style.background = c.a;
         orbB.style.background = c.b;
+
+        // Side rail — show once past hero, hide on hero
+        if (id === 'hero') {
+          if (rail) rail.classList.remove('visible');
+        } else {
+          if (rail) rail.classList.add('visible');
+          dots.forEach(dot => {
+            const active = dot.dataset.section === id;
+            dot.classList.toggle('active', active);
+            if (active) dot.style.setProperty('--rail-color', c.rail);
+          });
+        }
+
+        // Aurora recolor — exposed by canvas IIFE
+        if (typeof window._setAuroraTarget === 'function') window._setAuroraTarget(id);
       }
 
       setAtm('hero');
@@ -1038,6 +1064,20 @@
         { x: 0.5,  y: 0.75, r: 0.52, rgb: [60, 40, 180],  phase: 4.2 },
       ];
 
+      // Per-section dark-mode aurora target colors [blob0, blob1, blob2]
+      const blobTargets = {
+        hero:       [[30,  80, 200], [10, 160, 220], [60,  40, 180]],
+        about:      [[30,  64, 175], [99, 102, 241], [49,  46, 129]],
+        experience: [[6,   95,  70], [2,  132, 199], [30,  64, 175]],
+        projects:   [[91,  33, 182], [29,  78, 216], [76,  29, 149]],
+        skills:     [[146, 64,  14], [180, 83,   9], [120, 53,  15]],
+        contact:    [[14, 116, 144], [79,  70, 229], [6,  148, 162]],
+      };
+      let _blobTarget = blobTargets.hero;
+      window._setAuroraTarget = function(id) {
+        _blobTarget = blobTargets[id] || blobTargets.hero;
+      };
+
       let t = 0;
       let _auroraPaused = false;
       document.addEventListener('visibilitychange', function() {
@@ -1053,6 +1093,15 @@
       function draw() {
         if (_auroraPaused) return;
         t += 0.008;
+
+        // Lerp dark-mode blob colors toward active section target
+        blobs.forEach(function(b, i) {
+          const tgt = _blobTarget[i];
+          b.rgb[0] += (tgt[0] - b.rgb[0]) * 0.04;
+          b.rgb[1] += (tgt[1] - b.rgb[1]) * 0.04;
+          b.rgb[2] += (tgt[2] - b.rgb[2]) * 0.04;
+        });
+
         ctx.clearRect(0, 0, W, H);
 
         const light = document.body.classList.contains('light-mode');
@@ -1433,7 +1482,6 @@
       if (!grid) return;
 
       const cards = Array.from(grid.querySelectorAll('.proj-card'));
-      cards.forEach(c => c.classList.add('vis'));
 
       let currentFeat = null;
 
@@ -1571,6 +1619,37 @@
   </script>
 
   <!-- ============================================================
+       Project card rise — standalone IO, no GSAP dependency
+       ============================================================ -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var grid = document.querySelector('.proj-grid');
+      if (!grid) return;
+      var done = false;
+      function revealCards() {
+        if (done) return;
+        done = true;
+        var cards = grid.querySelectorAll('.proj-card');
+        cards.forEach(function (card, i) {
+          setTimeout(function () { card.classList.add('card-risen'); }, i * 90);
+        });
+      }
+      // Use two rAF so the browser paints opacity:0 before the transition starts
+      var io = new IntersectionObserver(function (entries, obs) {
+        if (!entries[0].isIntersecting) return;
+        obs.disconnect();
+        requestAnimationFrame(function () {
+          requestAnimationFrame(revealCards);
+        });
+      }, { threshold: 0.08 });
+      io.observe(grid);
+      // Safety net: reveal after 4 s regardless (handles CDN-blocked, hidden tab, etc.)
+      setTimeout(revealCards, 4000);
+    });
+  </script>
+
+  <!-- ============================================================
        GSAP + ScrollTrigger
        ============================================================ -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
@@ -1623,25 +1702,7 @@
             scrollTrigger: { ...heroScrollCfg, start: '20% top', end: 'bottom top' } });
       }
 
-      /* ════════════════════════════════════════════════════════════
-         B) PROJECT CARDS — IO-triggered GSAP stagger (no ScrollTrigger)
-         ════════════════════════════════════════════════════════════ */
-      (function () {
-        var firstCard = document.querySelector('.proj-card');
-        if (!firstCard) return;
-        var done = false;
-        new IntersectionObserver(function (entries, obs) {
-          if (!entries[0].isIntersecting || done) return;
-          done = true;
-          obs.disconnect();
-          var cards = document.querySelectorAll('.proj-card');
-          // Cards are already visible via .proj-card.vis CSS rule (added at DOMContentLoaded).
-          // Only animate the transform entrance so there's no opacity flash.
-          gsap.fromTo(cards,
-            { y: 26, scale: 0.97 },
-            { y: 0, scale: 1, duration: 0.65, ease: 'power2.out', stagger: 0.1 });
-        }, { threshold: 0.1 }).observe(firstCard);
-      })();
+      /* B) PROJECT CARDS — handled in dedicated DOMContentLoaded block below */
 
       /* ════════════════════════════════════════════════════════════
          C) COUNTERS — IO-triggered GSAP number roll-up

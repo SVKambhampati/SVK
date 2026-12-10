@@ -220,7 +220,7 @@ export function buildStage(root: HTMLElement): () => void {
     const atOf = (hash: string) => (hash === "#top" ? 0 : sceneAt[(SECTIONS as readonly string[]).indexOf(hash)]);
     const nav = navTracker(root);
     cleanups.push(nav.destroy);
-    tl.eventCallback("onUpdate", () => {
+    const sync = () => {
       const t = tl.time();
       const active = Math.max(0, Math.min(cards.length - 1, Math.floor(t - roleBase - 0.3)));
       marks.forEach((m, i) => m.classList.toggle("on", i === active));
@@ -230,7 +230,12 @@ export function buildStage(root: HTMLElement): () => void {
       dots.forEach((d, i) => d.classList.toggle("on", i === p));
       const s = t < 0.6 ? -1 : t < 3.0 ? 0 : t < 6.8 + D ? 1 : t < 12.0 + D ? 2 : t < 14.4 + D ? 3 : 4;
       nav.set(s);
-    });
+    };
+    tl.eventCallback("onUpdate", sync);
+    // A refresh (e.g. once the page finishes loading) re-renders the timeline at its start and
+    // then restores it without an update, which would leave the header saying "no section".
+    ScrollTrigger.addEventListener("refresh", sync);
+    cleanups.push(() => ScrollTrigger.removeEventListener("refresh", sync));
     marks[0]?.classList.add("on");
     // Section links (header nav, hero, back to top) jump to their scene's resting point.
     const jump = (e: MouseEvent) => {

@@ -50,7 +50,7 @@ export const upNext = [
 // ─── Experience ────────────────────────────────────────────────────────────
 export const experience: ExperienceItem[] = [
   {
-    period: "June — Aug 2026",
+    period: "Jun — Aug 2026",
     location: "Boston, MA · Hybrid",
     isCurrent: false,
     role: "Software Engineering Intern",
@@ -62,7 +62,7 @@ export const experience: ExperienceItem[] = [
     ],
   },
   {
-    period: "Jan — April 2026",
+    period: "Jan — Apr 2026",
     location: "Boston, MA · Hybrid",
     isCurrent: false,
     role: "Software Engineer",

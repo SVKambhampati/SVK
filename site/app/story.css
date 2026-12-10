@@ -42,6 +42,11 @@ h2.chapter { font-family: var(--serif); font-weight: 400; font-size: clamp(44px,
 .body { font-size: 16px; line-height: 1.65; color: var(--muted); }
 .link { font-size: 14px; border-bottom: 1px solid var(--line); padding-bottom: 3px; transition: border-color .25s; }
 .link:hover { border-color: var(--ink); }
+/* Touch screens: grow the tap area of small text controls to ~44px without moving anything. */
+@media (pointer: coarse) {
+  .link, .listen, .menu-toggle { position: relative; }
+  .link::after, .listen::after, .menu-toggle::after { content: ""; position: absolute; inset: -10px -6px; }
+}
 .acts { display: flex; flex-wrap: wrap; gap: 22px; }
 
 /* ── Header ───────────────────────────────────────────────────────────── */

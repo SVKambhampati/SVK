@@ -224,7 +224,8 @@ html.flow-motion [data-reveal].in { opacity: 1; transform: none; }
   .site-header:has(.menu-sheet[data-open]) { background: var(--paper); }
   .menu-toggle { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; outline: none; }
   .menu-toggle:focus-visible { box-shadow: 0 0 0 2px var(--ink); }
-  .menu-sheet { display: grid; position: absolute; top: 72px; left: 0; right: 0; padding: 4px var(--gutter) 28px; background: var(--paper); border-bottom: 1px solid var(--line); opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .25s, transform .4s cubic-bezier(.2, .7, .2, 1); }
+  /* Fills the screen below the header, so the page never peeks out from under the menu. */
+  .menu-sheet { display: grid; align-content: start; position: absolute; top: 72px; left: 0; right: 0; height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; padding: 4px var(--gutter) 28px; background: var(--paper); opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .25s, transform .4s cubic-bezier(.2, .7, .2, 1); }
   .menu-sheet[data-open] { opacity: 1; transform: none; pointer-events: auto; }
   .menu-sheet a { font-size: 34px; line-height: 1.15; letter-spacing: -.02em; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--muted); transition: color .25s; outline: none; }
   .menu-sheet a:last-child { border-bottom: 0; }

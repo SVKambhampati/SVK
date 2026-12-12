@@ -3,6 +3,7 @@ import { DM_Sans } from "next/font/google";
 import { GeistSerifRegular } from "geist/font/serif/regular";
 import "./story.css";
 import { DirectionProvider } from "@/components/foundations/direction/direction";
+import { Analytics } from "@vercel/analytics/next";
 const dmSans = DM_Sans({
   variable: "--font-portfolio-sans",
   subsets: ["latin"],
@@ -48,6 +49,7 @@ export default function RootLayout({
           }}
         />
         <DirectionProvider locale="en-US">{children}</DirectionProvider>
+        <Analytics />
       </body>
     </html>
   );

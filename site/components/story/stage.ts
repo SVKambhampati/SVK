@@ -111,11 +111,13 @@ export function buildStage(root: HTMLElement): () => void {
     const roleBase = 3.3;
     // Everything after Experience shifts by however many roles there are beyond three.
     const D = cards.length - 3;
-    gsap.set(cards.slice(1), { autoAlpha: 0 });
+    // Opacity, not autoAlpha: hidden roles stay in the accessibility tree, so a screen reader
+    // on Experience can read every role, not just the one on screen.
+    gsap.set(cards.slice(1), { opacity: 0 });
     cards.forEach((c, i) => {
       if (!i) return;
-      tl.to(cards[i - 1], { autoAlpha: 0, y: -40, duration: 0.3, ease: "power2.in" }, roleBase + i)
-        .fromTo(c, { autoAlpha: 0, y: 48 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out" }, roleBase + i + 0.32);
+      tl.to(cards[i - 1], { opacity: 0, y: -40, duration: 0.3, ease: "power2.in" }, roleBase + i)
+        .fromTo(c, { opacity: 0, y: 48 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, roleBase + i + 0.32);
     });
 
     // 3 · Experience → Projects: Experience is squeezed flat into a hairline, like a screen
@@ -125,7 +127,8 @@ export function buildStage(root: HTMLElement): () => void {
     tl.to(inner(1), { scaleY: 0.004, scaleX: 1.04, transformOrigin: "50% 50%", duration: 0.5, ease: "power3.in" }, 6.3 + D)
       .to(inner(1), { autoAlpha: 0, duration: 0.06 }, 6.76 + D)
       .fromTo([edgeA, edgeB], { y: 0, autoAlpha: 0 }, { autoAlpha: 0.7, duration: 0.04, immediateRender: false }, 6.74 + D)
-      .fromTo(scenes[2], { visibility: "visible", clipPath: "inset(50% 0% 50% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "power3.inOut", immediateRender: true }, 6.88 + D)
+      .set(scenes[2], { visibility: "visible" }, 6.88 + D)
+      .fromTo(scenes[2], { clipPath: "inset(50% 0% 50% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "power3.inOut", immediateRender: true }, 6.88 + D)
       .to(edgeA, { y: () => -innerHeight / 2, duration: 0.7, ease: "power3.inOut" }, 6.88 + D)
       .to(edgeB, { y: () => innerHeight / 2, duration: 0.7, ease: "power3.inOut" }, 6.88 + D)
       .to([edgeA, edgeB], { autoAlpha: 0, duration: 0.2 }, 7.38 + D)

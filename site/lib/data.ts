@@ -45,6 +45,7 @@ export const upNext = [
   { title: "Dune: Part Three", date: "Dec 18" },
   { title: "Fauzi", date: "Mar 17" },
   { title: "Varanasi", date: "Apr 7" },
+  { title: "Spirit", date: "Oct 29" },
 ] as const;
 
 // ─── Experience ────────────────────────────────────────────────────────────

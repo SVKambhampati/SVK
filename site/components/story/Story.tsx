@@ -139,7 +139,7 @@ export function Story() {
     <div ref={root}>
       <AsciiBackground />
       <header className="site-header">
-        <a className="logo" href="#top" aria-label="Back to top">svk.</a>
+        <a className="logo" href="#top" aria-label="svk. Back to top">svk.</a>
         <nav aria-label="Sections">
           <div className="nav-links">
             <span className="nav-pill" aria-hidden="true" />
@@ -186,7 +186,7 @@ export function Story() {
                 </figure>
               </div>
               <div className="about-copy">
-                <p className="eyebrow" data-reveal>About</p>
+                <h2 className="eyebrow" data-reveal>About</h2>
                 <p className="lead" data-reveal>{about.bio[0]}</p>
                 {about.bio.slice(1).map((t) => <p className="body" data-reveal key={t}>{t}</p>)}
                 <Lately />

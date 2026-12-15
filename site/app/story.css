@@ -290,7 +290,7 @@ html.staged .deck-card .role { font-size: clamp(16px, max(1.9vh, 1.15vw), 20px);
 html.staged .deck-card .eyebrow { font-size: clamp(13px, .85vw, 15px); }
 html.staged .deck-card li { font-size: clamp(15px, max(1.85vh, 1.12vw), 20px); padding: clamp(14px, 2.2vh, 22px) 0; }
 html.staged .deck-stage { gap: 0; }
-html.staged .deck-card { grid-area: 1 / 1; }
+html.staged .deck-card { grid-area: 1 / 1; pointer-events: none; } /* stacked; faded roles must not catch the pointer */
 html.staged .projects-head { position: absolute; top: 112px; left: var(--gutter); right: var(--gutter); z-index: 2; }
 html.staged .rail { position: absolute; inset: 0; display: flex; }
 /* Clipped so a neighbouring panel's drifting drawing never peeks in at the edge. */

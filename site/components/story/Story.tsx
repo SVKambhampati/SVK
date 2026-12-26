@@ -214,7 +214,7 @@ export function Story() {
                       <p className="eyebrow">{r.period} · {r.location}</p>
                       <h3>{r.company}</h3>
                       <p className="role">{r.role}</p>
-                      <ul>{r.bullets.map((b) => <li key={b}>{b}</li>)}</ul>
+                      {r.bullets.length > 0 && <ul>{r.bullets.map((b) => <li key={b}>{b}</li>)}</ul>}
                     </article>
                   ))}
                 </div>

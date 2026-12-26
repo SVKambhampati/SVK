@@ -51,6 +51,14 @@ export const upNext = [
 // ─── Experience ────────────────────────────────────────────────────────────
 export const experience: ExperienceItem[] = [
   {
+    period: "Starting Jan 2027",
+    location: "Cambridge, MA",
+    isCurrent: false,
+    role: "Software Engineer Co-op",
+    company: "MORSE Corp",
+    bullets: [],
+  },
+  {
     period: "Jun — Aug 2026",
     location: "Boston, MA · Hybrid",
     isCurrent: false,

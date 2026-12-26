@@ -162,7 +162,7 @@ export const featured: FeaturedProject[] = [
   {
     name: "SentimentSignal",
     context: "Natural language processing",
-    text: "Scores sentiment on 100+ stocks from 50+ financial sources, including Reuters, Bloomberg and WSJ.",
+    text: "Scores sentiment on any stock you search, from 50+ financial sources including Reuters, Bloomberg and WSJ.",
     result: "Helps people make better-informed stock decisions from what the public is saying.",
     viz: "tape",
     link: { label: "Live site ↗", href: "https://sentimentsignal.vercel.app" },

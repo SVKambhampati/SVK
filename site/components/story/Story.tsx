@@ -254,7 +254,7 @@ export function Story() {
                   {moreWork.map((m, i) => (
                     <li key={m.name} className={m.wide ? "wide" : undefined} data-reveal>
                       <div className="mw-top">
-                        <span>0{i + 4} · {m.kind}</span>
+                        <span>{String(i + 4).padStart(2, "0")} · {m.kind}</span>
                         {m.href && <a className="link" href={m.href} {...external} aria-label={`${m.name} on ${m.href.includes("github.com") ? "GitHub" : "the web"}`}>{m.href.includes("github.com") ? "GitHub" : "Open"} ↗</a>}
                       </div>
                       <figure className="viz" data-viz={m.viz} />

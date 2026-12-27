@@ -12,6 +12,62 @@ const frac = (x: number) => x - Math.floor(x);
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (a: number, b: number, x: number) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 
+// Atlas: a layered graph search. A query lands (accent); the search takes long hops across the
+// sparse upper layer (ringed nodes), then short hops through the dense one, and rings the nearest results.
+const NODES = Array.from({ length: 64 }, (_, i) => [0.05 + 0.9 * hash(i * 3 + 1), 0.1 + 0.8 * hash(i * 7 + 2)] as const);
+const gdist = (a: readonly number[], b: readonly number[]) => (1.6 * (a[0] - b[0])) ** 2 + (a[1] - b[1]) ** 2;
+const nearest = (from: readonly number[], pool: number[], k: number) => pool.slice().sort((x, y) => gdist(NODES[x], from) - gdist(NODES[y], from)).slice(0, k);
+const ALL = NODES.map((_, i) => i), UPPER = ALL.filter((i) => i % 7 === 0);
+const NEAR = ALL.map((i) => nearest(NODES[i], ALL.filter((j) => j !== i), 4));
+const UPNEAR = ALL.map((i) => nearest(NODES[i], UPPER.filter((j) => j !== i), 3));
+const routes = new Map<number, { q: readonly number[]; path: number[]; split: number; hits: number[] }>();
+function route(cyc: number) {
+  let r = routes.get(cyc);
+  if (r) return r;
+  const q = [0.12 + 0.76 * hash(cyc * 13 + 5), 0.15 + 0.7 * hash(cyc * 17 + 9)] as const;
+  const path = [UPPER[0]];
+  const walk = (nbrs: number[][]) => { for (;;) { const cur = path[path.length - 1], nxt = nearest(q, nbrs[cur], 1)[0]; if (gdist(NODES[nxt], q) >= gdist(NODES[cur], q)) return; path.push(nxt); } };
+  walk(UPNEAR); const split = path.length - 1; walk(NEAR);
+  r = { q, path, split, hits: nearest(q, ALL, 3) };
+  routes.clear(); routes.set(cyc, r);
+  return r;
+}
+function graph(ctx: Ctx, w: number, h: number, t: number, c: Colors) {
+  const period = 5, cyc = Math.floor(t / period), ph = frac(t / period), fade = 1 - smooth(0.92, 1, ph);
+  const { q, path, split, hits } = route(cyc), P = (i: number) => [NODES[i][0] * w, NODES[i][1] * h] as const;
+  const r = Math.max(2, h / 90);
+  ctx.lineWidth = 1; ctx.strokeStyle = c.muted; ctx.globalAlpha = 0.18;
+  ctx.beginPath();
+  ALL.forEach((i) => NEAR[i].forEach((j) => { if (i < j || !NEAR[j].includes(i)) { const [ax, ay] = P(i), [bx, by] = P(j); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); } }));
+  ctx.stroke();
+  ALL.forEach((i) => {
+    const [x, y] = P(i);
+    ctx.globalAlpha = 0.55; ctx.fillStyle = c.muted; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    if (i % 7 === 0) { ctx.globalAlpha = 0.6; ctx.strokeStyle = c.ink; ctx.beginPath(); ctx.arc(x, y, r * 2.6, 0, Math.PI * 2); ctx.stroke(); }
+  });
+  const qx = q[0] * w, qy = q[1] * h, s = r * 2.4 * smooth(0, 0.08, ph) * fade;
+  ctx.globalAlpha = fade; ctx.strokeStyle = c.accent; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(qx - s, qy); ctx.lineTo(qx + s, qy); ctx.moveTo(qx, qy - s); ctx.lineTo(qx, qy + s); ctx.stroke();
+  // The walk: each hop gets an equal slice of 0.1–0.7 of the cycle; upper-layer hops are dashed.
+  const hops = path.length - 1, prog = hops ? smooth(0.1, 0.7, ph) * hops : 0;
+  ctx.strokeStyle = c.ink; ctx.lineWidth = 1.25;
+  for (let k = 0; k < hops && k < prog; k++) {
+    const [ax, ay] = P(path[k]), [bx, by] = P(path[k + 1]), f = Math.min(1, prog - k);
+    ctx.globalAlpha = 0.85 * fade; ctx.setLineDash(k < split ? [4, 4] : []);
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + (bx - ax) * f, ay + (by - ay) * f); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  const k = Math.min(hops, Math.floor(prog)), f = prog - k, [ax, ay] = P(path[k]), [bx, by] = k < hops ? P(path[k + 1]) : [ax, ay];
+  ctx.globalAlpha = fade * (1 - smooth(0.72, 0.8, ph)); ctx.fillStyle = c.accent;
+  ctx.beginPath(); ctx.arc(ax + (bx - ax) * f, ay + (by - ay) * f, r * 1.6, 0, Math.PI * 2); ctx.fill();
+  // Results: the nearest nodes get rings, one after another.
+  hits.forEach((i, n) => {
+    const g = smooth(0.72 + n * 0.04, 0.8 + n * 0.04, ph) * fade; if (g <= 0) return;
+    const [x, y] = P(i); ctx.globalAlpha = g; ctx.strokeStyle = c.accent; ctx.lineWidth = 1.25;
+    ctx.beginPath(); ctx.arc(x, y, r * (1.5 + 2 * g), 0, Math.PI * 2); ctx.stroke();
+  });
+}
+
 // Probe: fabricated sites (small cells) fall toward the detector's threshold. Most are stopped
 // and crossed out; now and then one slips through in the accent colour and a second ring closes
 // around it and catches it.
@@ -74,7 +130,7 @@ function deploy(ctx: Ctx, w: number, h: number, t: number, c: Colors) {
     ctx.globalAlpha = 1; ctx.fillStyle = c.paper; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 0.5 + 0.5 * lit; ctx.strokeStyle = c.ink; ctx.stroke();
     if (lit > 0) { ctx.globalAlpha = lit; ctx.fillStyle = c.ink; ctx.beginPath(); ctx.arc(x, y, r * 0.55, 0, Math.PI * 2); ctx.fill(); }
-    ctx.globalAlpha = 0.45 + 0.4 * lit; ctx.fillStyle = c.muted; ctx.fillText(labels[k], x, y + r * 2.4);
+    if (h >= 64) { ctx.globalAlpha = 0.45 + 0.4 * lit; ctx.fillStyle = c.muted; ctx.fillText(labels[k], x, y + r * 2.4); } // too short to fit the labels
   });
   if (seg < 3.2) { ctx.globalAlpha = fade; ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(px, y, r * 0.45, 0, Math.PI * 2); ctx.fill(); }
   // The running workload.
@@ -261,7 +317,7 @@ function vinyl(ctx: Ctx, w: number, h: number, t: number, c: Colors) {
   ctx.beginPath(); ctx.moveTo(sx + size * 0.14, cy + size * 0.4); ctx.lineTo(sx + size * 0.38, cy + size * 0.4); ctx.stroke();
 }
 
-const DRAW: Record<VizKind, (ctx: Ctx, w: number, h: number, t: number, c: Colors) => void> = { probe, deploy, tape, cube, rank, sync, weather, telemetry, vinyl };
+const DRAW: Record<VizKind, (ctx: Ctx, w: number, h: number, t: number, c: Colors) => void> = { graph, probe, deploy, tape, cube, rank, sync, weather, telemetry, vinyl };
 const STILL = 3.4; // a representative frame for reduced motion
 
 // `panel` is the sliding project panel the drawing drifts against (null outside the rail).

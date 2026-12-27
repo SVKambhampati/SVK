@@ -131,7 +131,7 @@ export const contact = {
 // ─── Scroll story (the current page) ────────────────────────────────────────
 
 /** Which canvas drawing a project gets; see components/story/viz.ts. */
-export type VizKind = "probe" | "deploy" | "tape" | "cube" | "rank" | "sync" | "weather" | "telemetry" | "vinyl";
+export type VizKind = "graph" | "probe" | "deploy" | "tape" | "cube" | "rank" | "sync" | "weather" | "telemetry" | "vinyl";
 
 export interface FeaturedProject {
   name: string;
@@ -144,20 +144,20 @@ export interface FeaturedProject {
 
 export const featured: FeaturedProject[] = [
   {
+    name: "Atlas",
+    context: "Search infrastructure",
+    text: "A C++ vector search engine, plus a query planner that picks a search strategy for each request based on its deadline.",
+    result: "1.5× FAISS's throughput at the same recall. Under a 10× traffic burst, deadline misses drop from 26.5% to 0.8%.",
+    viz: "graph",
+    link: { label: "GitHub ↗", href: "https://github.com/SVKambhampati/atlas" },
+  },
+  {
     name: "Probe",
     context: "HackHarvard 2026",
     text: "We used an LLM to fabricate clinical trial sites and tested which ones slipped past a fraud detector.",
     result: "It caught every fake site in 4 held-out attack runs.",
     viz: "probe",
     link: { label: "GitHub ↗", href: "https://github.com/garvnn/probe" },
-  },
-  {
-    name: "CloudDeploy",
-    context: "Cloud infrastructure",
-    text: "A dashboard for deploying apps to Kubernetes, with authenticated APIs, saved state and live diagnostics.",
-    result: "Covers the whole path, from the dashboard to the running workload.",
-    viz: "deploy",
-    link: { label: "GitHub ↗", href: "https://github.com/SVKambhampati/CloudDeploy" },
   },
   {
     name: "SentimentSignal",
@@ -179,6 +179,7 @@ export interface MoreWork {
 }
 
 export const moreWork: MoreWork[] = [
+  { name: "CloudDeploy", kind: "Cloud infrastructure", viz: "deploy", wide: true, text: "A dashboard for deploying apps to Kubernetes, with authenticated APIs, saved state and live diagnostics, from the dashboard to the running workload.", href: "https://github.com/SVKambhampati/CloudDeploy" },
   { name: "EnvisionVR", kind: "XR · Education", viz: "cube", text: "A VR curriculum on Meta Quest, built around hands-on learning." },
   { name: "MovieMind", kind: "Recommendations", viz: "rank", text: "A movie recommender that combines two filtering models and returns ranked picks in under 100ms.", href: "https://movimind.vercel.app" },
   { name: "AddressSync", kind: "Systems integration", viz: "sync", text: "Reverse-engineered an API to fix the addresses behind a recurring set of failed government deliveries." },

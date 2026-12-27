@@ -157,10 +157,10 @@ html.booting .stage, html.booting .site-header { visibility: hidden; animation: 
 .panel .copy { display: flex; flex-direction: column; gap: 16px; }
 figure.viz { position: relative; height: clamp(180px, 32vh, 340px); }
 figure.viz canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* More work: five cards, the last one wide. */
+/* More work: seven cards in two rows of four, the first one wide. */
 .panel.more { display: flex; flex-direction: column; align-items: stretch; gap: clamp(18px, 3vh, 28px); }
 .panel.more h3 { font-size: clamp(32px, 3.6vw, 52px); }
-.more-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 1.4vw, 20px); }
+.more-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
 .more-list li { display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: clamp(18px, 1.8vw, 26px); border: 1px solid var(--line); border-radius: 20px; background: color-mix(in srgb, var(--paper) 74%, transparent); transition: border-color .3s, background .3s; }
 .more-list li:hover { border-color: color-mix(in srgb, var(--ink) 35%, var(--line)); background: color-mix(in srgb, var(--paper-2) 85%, transparent); }
 .more-list li.wide { grid-column: span 2; }
@@ -169,7 +169,7 @@ figure.viz canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* One line always, so every card's drawing and name start at the same height. */
 .mw-top span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .more-list figure.viz { flex: 1; height: auto; min-height: 72px; margin: 2px -6px; }
-.more-list b { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.5vw, 40px); line-height: 1; letter-spacing: -.02em; }
+.more-list b { font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 2vw, 34px); line-height: 1; letter-spacing: -.02em; }
 .more-list p { font-size: 14.5px; line-height: 1.5; color: var(--muted); max-width: 46ch; }
 
 /* ── Skills: a spec sheet ─────────────────────────────────────────────── */

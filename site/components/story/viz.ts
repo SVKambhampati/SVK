@@ -134,7 +134,7 @@ function deploy(ctx: Ctx, w: number, h: number, t: number, c: Colors) {
   });
   if (seg < 3.2) { ctx.globalAlpha = fade; ctx.fillStyle = c.accent; ctx.beginPath(); ctx.arc(px, y, r * 0.45, 0, Math.PI * 2); ctx.fill(); }
   // The running workload.
-  const gx = w * 0.79, gs = Math.max(12, h / 13), gap = gs * 0.55, gy = y - (gs * 3 + gap * 2) / 2;
+  const gx = w * 0.79, gs = Math.min(Math.max(12, h / 13), h / 5), gap = gs * 0.55, gy = y - (gs * 3 + gap * 2) / 2;
   for (let k = 0; k < 9; k++) {
     const appear = smooth(0.5 + k * 0.035, 0.56 + k * 0.035, ph) * fade;
     if (appear <= 0) continue;
@@ -201,6 +201,26 @@ function tape(ctx: Ctx, w: number, h: number, t: number, c: Colors) {
     ctx.fillStyle = c.muted; ctx.fillText("$" + TICKERS[idx], x, y);
   });
   ctx.textAlign = "left";
+}
+
+// filmprint: a film strip runs past; each frame carries a rating bar, and one frame at a
+// time is picked out in the accent colour as the stat being read.
+function film(ctx: Ctx, w: number, h: number, t: number, c: Colors) {
+  const fh = Math.min(h * 0.62, 70), fw = fh * 0.9, gap = fh * 0.12, y = (h - fh) / 2, pitch = fw + gap;
+  const off = (t * fw * 0.5) % pitch, base = Math.floor((t * fw * 0.5) / pitch), hole = Math.max(2, fh / 14);
+  ctx.lineWidth = 1; ctx.strokeStyle = c.muted; ctx.globalAlpha = 0.45;
+  ctx.beginPath(); ctx.moveTo(0, y - hole * 2.4); ctx.lineTo(w, y - hole * 2.4); ctx.moveTo(0, y + fh + hole * 2.4); ctx.lineTo(w, y + fh + hole * 2.4); ctx.stroke();
+  for (let x = -off; x < w + pitch; x += pitch / 3) { ctx.globalAlpha = 0.35; ctx.fillStyle = c.muted; ctx.fillRect(x, y - hole * 1.6, hole, hole); ctx.fillRect(x, y + fh + hole * 0.6, hole, hole); }
+  const lit = Math.floor(t / 1.6);
+  for (let i = -1; i * pitch - off < w + pitch; i++) {
+    const x = i * pitch - off, id = base + i, edge = smooth(0, w * 0.12, x) * (1 - smooth(w * 0.88, w, x + fw));
+    const on = hash(id * 5 + lit * 11) < 0.18;
+    ctx.globalAlpha = 0.7 * edge; ctx.strokeStyle = on ? c.accent : c.ink;
+    ctx.strokeRect(x + 0.5, y + 0.5, fw, fh);
+    const bar = (0.25 + 0.65 * hash(id * 3 + 1)) * (fh - 12);
+    ctx.globalAlpha = (on ? 1 : 0.55) * edge; ctx.fillStyle = on ? c.accent : c.ink;
+    ctx.fillRect(x + fw * 0.3, y + fh - 6 - bar, fw * 0.4, bar);
+  }
 }
 
 // ── More work: small, quiet card animations ───────────────────────────────
@@ -317,7 +337,7 @@ function vinyl(ctx: Ctx, w: number, h: number, t: number, c: Colors) {
   ctx.beginPath(); ctx.moveTo(sx + size * 0.14, cy + size * 0.4); ctx.lineTo(sx + size * 0.38, cy + size * 0.4); ctx.stroke();
 }
 
-const DRAW: Record<VizKind, (ctx: Ctx, w: number, h: number, t: number, c: Colors) => void> = { graph, probe, deploy, tape, cube, rank, sync, weather, telemetry, vinyl };
+const DRAW: Record<VizKind, (ctx: Ctx, w: number, h: number, t: number, c: Colors) => void> = { graph, film, probe, deploy, tape, cube, rank, sync, weather, telemetry, vinyl };
 const STILL = 3.4; // a representative frame for reduced motion
 
 // `panel` is the sliding project panel the drawing drifts against (null outside the rail).

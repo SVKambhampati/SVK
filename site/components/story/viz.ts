@@ -298,7 +298,7 @@ function weather(ctx: Ctx, w: number, h: number, t: number, c: Colors) {
   }
 }
 
-// CloudOps Monitor: a heartbeat of health metrics scrolling past, with events ticking
+// Tripwire: a heartbeat of health metrics scrolling past, with events ticking
 // underneath; now and then an error event is picked out in the accent colour.
 function telemetry(ctx: Ctx, w: number, h: number, t: number, c: Colors) {
   const mid = h * 0.42, ev = h * 0.82, speed = 0.6, px = w / 9;

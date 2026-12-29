@@ -184,7 +184,7 @@ export const moreWork: MoreWork[] = [
   { name: "MovieMind", kind: "Recommendations", viz: "rank", text: "A movie recommender that combines two filtering models and returns ranked picks in under 100ms.", href: "https://movimind.vercel.app" },
   { name: "AddressSync", kind: "Systems integration", viz: "sync", text: "Reverse-engineered an API to fix the addresses behind a recurring set of failed government deliveries." },
   { name: "StyleForecast", kind: "Full-stack", viz: "weather", text: "Suggests outfits from today's weather and your own wardrobe.", href: "https://thestyleforecast.vercel.app" },
-  { name: "CloudOps Monitor", kind: "Cloud telemetry", viz: "telemetry", text: "Streams Azure telemetry through an event-driven pipeline into a live dashboard with alerts.", href: "https://github.com/SVKambhampati/azure-cloud-ops-platform" },
+  { name: "Tripwire", kind: "Anomaly detection", viz: "telemetry", text: "Streaming anomaly detection on Azure that learns each service's normal day. It caught 99.5% of 400 injected faults.", href: "https://github.com/SVKambhampati/tripwire" },
   { name: "Sleeve", kind: "macOS app", viz: "vinyl", text: "Turns the album you're playing into your Mac's desktop, with synced lyrics and a visualizer, at about 0.2% CPU." },
   { name: "filmprint", kind: "Web app · Data", viz: "film", text: "Turns a Letterboxd export into stats about your taste. Your ratings never leave the browser.", href: "https://github.com/SVKambhampati/filmprint" },
 ];
